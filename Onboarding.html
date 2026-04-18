@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HealStep — Let's set up your recovery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300..700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    body {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: var(--space-8) var(--space-4);
+      position: relative;
+    }
+
+    .bg-orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; animation: float-orb 10s ease-in-out infinite; }
+    .orb-1 { width: 500px; height: 500px; background: #00d4aa; top: -200px; left: -150px; }
+    .orb-2 { width: 400px; height: 400px; background: #4fc3f7; bottom: -150px; right: -100px; animation-delay: -4s; }
+    .orb-3 { width: 300px; height: 300px; background: #7c3aed; top: 50%; left: 55%; animation-delay: -7s; }
+    @keyframes float-orb {
+      0%,100%{transform:translate(0,0) scale(1);}
+      33%{transform:translate(25px,-25px) scale(1.04);}
+      66%{transform:translate(-15px,15px) scale(0.96);}
+    }
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* CARD */
+    .onboard-card {
+      position: relative; z-index: 10;
+      background: rgba(9,21,32,0.85);
+      backdrop-filter: blur(28px);
+      border: 1px solid rgba(0,212,170,0.15);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-10);
+      width: 100%; max-width: 520px;
+      box-shadow: 0 0 60px rgba(0,212,170,0.08), 0 32px 64px rgba(0,0,0,0.6);
+      animation: card-enter 0.7s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    @keyframes card-enter {
+      from { opacity: 0; transform: translateY(32px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* LOGO ROW */
+    .logo-row { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-8); }
+    .logo-icon { width: 38px; height: 38px; border-radius: var(--radius-md); overflow: hidden; flex-shrink: 0; box-shadow: 0 0 16px rgba(0,212,170,0.35); }
+    .logo-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logo-name { font-family: var(--font-display); font-size: 1.3rem; color: var(--color-text); }
+
+    /* PROGRESS BAR */
+    .progress-wrap { margin-bottom: var(--space-8); }
+    .progress-label {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: var(--space-3);
+    }
+    .progress-label span { font-size: 0.78rem; color: var(--color-text-muted); font-weight: 600; }
+    .progress-label strong { font-size: 0.78rem; color: #00d4aa; }
+    .progress-bar-bg {
+      height: 4px; border-radius: 99px;
+      background: rgba(255,255,255,0.07);
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, #00d4aa, #4fc3f7);
+      transition: width 0.5s cubic-bezier(0.16,1,0.3,1);
+    }
+
+    /* STEPS */
+    .step { display: none; animation: fade-up 0.4s cubic-bezier(0.16,1,0.3,1) both; }
+    .step.active { display: block; }
+    @keyframes fade-up { from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:translateY(0);} }
+
+    .step-eyebrow { font-size: 0.75rem; font-weight: 700; color: #00d4aa; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: var(--space-2); }
+    .step-title { font-family: var(--font-display); font-size: clamp(1.5rem,3vw,2rem); color: var(--color-text); margin-bottom: var(--space-2); line-height: 1.2; }
+    .step-sub { font-size: 0.9rem; color: var(--color-text-muted); margin-bottom: var(--space-8); line-height: 1.6; }
+
+    /* OPTION CHIPS */
+    .chips-grid { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-8); }
+    .chip {
+      display: flex; align-items: center; gap: var(--space-2);
+      padding: 10px 18px;
+      background: var(--color-surface);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-full);
+      font-size: 0.875rem; font-weight: 500; color: var(--color-text-muted);
+      cursor: pointer; transition: all 0.2s cubic-bezier(0.16,1,0.3,1);
+      user-select: none;
+    }
+    .chip:hover { border-color: rgba(0,212,170,0.3); color: var(--color-text); background: rgba(0,212,170,0.05); }
+    .chip.selected {
+      background: rgba(0,212,170,0.12);
+      border-color: #00d4aa;
+      color: #00d4aa;
+      box-shadow: 0 0 12px rgba(0,212,170,0.15);
+    }
+    .chip-icon { font-size: 1rem; }
+
+    /* SINGLE SELECT CARDS (for food pref) */
+    .select-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: var(--space-3); margin-bottom: var(--space-8); }
+    .select-card {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: var(--space-2);
+      padding: var(--space-5) var(--space-3);
+      background: var(--color-surface);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-xl);
+      cursor: pointer; transition: all 0.2s cubic-bezier(0.16,1,0.3,1);
+      user-select: none; text-align: center;
+    }
+    .select-card:hover { border-color: rgba(0,212,170,0.3); background: rgba(0,212,170,0.05); }
+    .select-card.selected { background: rgba(0,212,170,0.12); border-color: #00d4aa; box-shadow: 0 0 16px rgba(0,212,170,0.15); }
+    .select-card-icon { font-size: 1.8rem; }
+    .select-card-label { font-size: 0.82rem; font-weight: 600; color: var(--color-text-muted); }
+    .select-card.selected .select-card-label { color: #00d4aa; }
+
+    /* TEXT INPUT */
+    .form-group { margin-bottom: var(--space-6); }
+    label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--color-text-muted); margin-bottom: var(--space-2); letter-spacing: 0.08em; text-transform: uppercase; }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--color-surface-2);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-lg);
+      color: var(--color-text); font-size: 0.95rem;
+      transition: all var(--transition);
+      resize: none;
+    }
+    input:focus, textarea:focus { outline: none; border-color: #00d4aa; box-shadow: 0 0 0 3px rgba(0,212,170,0.15); background: var(--color-surface-3); }
+    input::placeholder, textarea::placeholder { color: var(--color-text-faint); }
+
+    /* NOTE */
+    .step-note {
+      display: flex; align-items: flex-start; gap: var(--space-3);
+      background: rgba(0,212,170,0.06); border: 1px solid rgba(0,212,170,0.15);
+      border-radius: var(--radius-lg); padding: var(--space-4);
+      margin-bottom: var(--space-8);
+      font-size: 0.82rem; color: var(--color-text-muted); line-height: 1.5;
+    }
+    .note-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* NAV BUTTONS */
+    .step-nav { display: flex; gap: var(--space-3); }
+    .btn-back {
+      padding: 13px 24px; border-radius: var(--radius-lg);
+      font-size: 0.9rem; font-weight: 600; color: var(--color-text-muted);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: all var(--transition); background: transparent; flex-shrink: 0;
+    }
+    .btn-back:hover { color: var(--color-text); border-color: rgba(255,255,255,0.2); }
+    .btn-next {
+      flex: 1; padding: 13px 24px; border-radius: var(--radius-lg);
+      font-size: 1rem; font-weight: 700;
+      background: linear-gradient(135deg, #00d4aa, #00b89a);
+      color: #040d12;
+      transition: all var(--transition);
+      box-shadow: 0 4px 20px rgba(0,212,170,0.3);
+      position: relative; overflow: hidden;
+    }
+    .btn-next::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent); opacity: 0; transition: opacity var(--transition); }
+    .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,212,170,0.45); }
+    .btn-next:hover::after { opacity: 1; }
+
+    /* TICK for select card */
+    .tick {
+      display: none; width: 18px; height: 18px; border-radius: 50%;
+      background: #00d4aa; align-items: center; justify-content: center;
+      font-size: 0.65rem; color: #040d12; font-weight: 900;
+    }
+    .select-card.selected .tick { display: flex; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="bg-grid"></div>
+
+  <div class="onboard-card">
+
+    <!-- Logo -->
+    <div class="logo-row">
+      <div class="logo-icon"><img src="image/image.jpg" alt="HealStep"/></div>
+      <div class="logo-name">HealStep</div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="stepLabel">Step 1 of 4</span>
+        <strong id="stepPct">25%</strong>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill" style="width:25%"></div>
+      </div>
+    </div>
+
+    <!-- ── STEP 1: Surgery / Condition ── -->
+    <div class="step active" id="step-1">
+      <div class="step-eyebrow">Step 1 · Your Condition</div>
+      <h2 class="step-title">What are you recovering from?</h2>
+      <p class="step-sub">Select all that apply. This helps us build the right recovery plan for you.</p>
+      <div class="chips-grid" id="condition-chips">
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">❤️</span> Heart Surgery / Bypass</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🫘</span> Kidney Transplant</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🟤</span> Liver Surgery</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🎗️</span> Cancer Recovery</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🦴</span> Orthopedic Surgery</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🩸</span> Diabetes</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🫁</span> Lung / Respiratory</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🧠</span> Neurological</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">➕</span> Other</div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-next" onclick="goNext(2)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: Other Diseases ── -->
+    <div class="step" id="step-2">
+      <div class="step-eyebrow">Step 2 · Other Conditions</div>
+      <h2 class="step-title">Any other health conditions?</h2>
+      <p class="step-sub">Select anything that applies. We'll factor these into your plan.</p>
+      <div class="chips-grid" id="other-chips">
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🩺</span> Hypertension</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🩺</span> Thyroid Disorder</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🩺</span> High Cholesterol</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🩺</span> Anaemia</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🩺</span> PCOD / PCOS</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🩺</span> Arthritis</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🩺</span> Obesity</div>
+        <div class="chip" onclick="toggleChip(this)"><span class="chip-icon">🚫</span> None of the above</div>
+      </div>
+      <div class="form-group">
+        <label>Anything else? (optional)</label>
+        <textarea rows="2" placeholder="e.g. Chronic back pain, skin condition..."></textarea>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="goBack(1)">← Back</button>
+        <button class="btn-next" onclick="goNext(3)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: Food Preference ── -->
+    <div class="step" id="step-3">
+      <div class="step-eyebrow">Step 3 · Food Preference</div>
+      <h2 class="step-title">What do you eat?</h2>
+      <p class="step-sub">We'll build your meal plan around your diet. Pick one.</p>
+      <div class="select-cards" id="food-cards">
+        <div class="select-card" onclick="selectCard(this, 'food-cards')">
+          <div class="select-card-icon">🥦</div>
+          <div class="select-card-label">Vegetarian</div>
+          <div class="tick">✓</div>
+        </div>
+        <div class="select-card" onclick="selectCard(this, 'food-cards')">
+          <div class="select-card-icon">🍗</div>
+          <div class="select-card-label">Non-Vegetarian</div>
+          <div class="tick">✓</div>
+        </div>
+        <div class="select-card" onclick="selectCard(this, 'food-cards')">
+          <div class="select-card-icon">🌿</div>
+          <div class="select-card-label">Vegan</div>
+          <div class="tick">✓</div>
+        </div>
+        <div class="select-card" onclick="selectCard(this, 'food-cards')">
+          <div class="select-card-icon">🕉️</div>
+          <div class="select-card-label">Jain</div>
+          <div class="tick">✓</div>
+        </div>
+        <div class="select-card" onclick="selectCard(this, 'food-cards')">
+          <div class="select-card-icon">🥚</div>
+          <div class="select-card-label">Eggetarian</div>
+          <div class="tick">✓</div>
+        </div>
+        <div class="select-card" onclick="selectCard(this, 'food-cards')">
+          <div class="select-card-icon">🍽️</div>
+          <div class="select-card-label">No Preference</div>
+          <div class="tick">✓</div>
+        </div>
+      </div>
+      <div class="step-note">
+        <span class="note-icon">💡</span>
+        <span>All meal plans use real Indian ingredients — dal, khichdi, ragi, poha, idli, and more — tailored to your condition.</span>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="goBack(2)">← Back</button>
+        <button class="btn-next" onclick="goNext(4)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 4: Confirm ── -->
+    <div class="step" id="step-4">
+      <div class="step-eyebrow">Step 4 · All Set!</div>
+      <h2 class="step-title">You're ready to start<br>your recovery 🎉</h2>
+      <p class="step-sub">HealStep has everything it needs to build your personalised plan. Upload your first report to get started.</p>
+      <div class="step-note">
+        <span class="note-icon">✅</span>
+        <span>Your condition, health history, and food preferences have been saved. You can update them anytime from your profile.</span>
+      </div>
+      <div class="step-nav">
+        <button class="btn-back" onclick="goBack(3)">← Back</button>
+        <button class="btn-next" onclick="window.location.href='dashboard.html'">Go to Dashboard →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const totalSteps = 4;
+    const pcts = ['25%','50%','75%','100%'];
+    const labels = ['Step 1 of 4','Step 2 of 4','Step 3 of 4','Step 4 of 4'];
+
+    function goNext(n) {
+      document.querySelector('.step.active').classList.remove('active');
+      document.getElementById('step-'+n).classList.add('active');
+      updateProgress(n);
+    }
+    function goBack(n) {
+      document.querySelector('.step.active').classList.remove('active');
+      document.getElementById('step-'+n).classList.add('active');
+      updateProgress(n);
+    }
+    function updateProgress(n) {
+      document.getElementById('progressFill').style.width = pcts[n-1];
+      document.getElementById('stepPct').textContent = pcts[n-1];
+      document.getElementById('stepLabel').textContent = labels[n-1];
+    }
+
+    // Multi-select chips
+    function toggleChip(el) {
+      el.classList.toggle('selected');
+    }
+
+    // Single-select cards
+    function selectCard(el, groupId) {
+      document.querySelectorAll('#'+groupId+' .select-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+  </script>
+</body>
+</html>
